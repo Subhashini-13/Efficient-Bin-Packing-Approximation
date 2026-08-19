@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Efficient Bin Packing | Approximation Algorithm</title>
+
+<style>
+
+/* ==============================
+   GLOBAL
+================================ */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#07110c;
+    color:#f5f5f5;
+    line-height:1.6;
+}
+
+
+/* ==============================
+   NAVIGATION
+================================ */
+
+header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+
+    background:rgba(7,17,12,.94);
+    backdrop-filter:blur(14px);
+
+    border-bottom:1px solid #193d29;
+}
+
+.navbar{
+    max-width:1200px;
+    margin:auto;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px 25px;
+}
+
+.brand{
+    font-size:21px;
+    font-weight:800;
+
+    color:#fb923c;
+}
+
+.brand span{
+    color:#4ade80;
+}
+
+.nav-links{
+    display:flex;
+    gap:25px;
+    list-style:none;
+}
+
+.nav-links a{
+    color:#cbd5d0;
+    text-decoration:none;
+    font-size:14px;
+    transition:.3s;
+}
+
+.nav-links a:hover{
+    color:#fb923c;
+}
+
+
+/* ==============================
+   HERO
+================================ */
+
+.hero{
+    min-height:88vh;
+
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    align-items:center;
+
+    max-width:1200px;
+    margin:auto;
+
+    padding:80px 25px;
+
+    gap:60px;
+}
+
+.hero-label{
+    color:#4ade80;
+    font-size:14px;
+    font-weight:bold;
+    letter-spacing:2px;
+
+    margin-bottom:20px;
+}
+
+.hero h1{
+    font-size:clamp(45px,6vw,76px);
+    line-height:1.05;
+
+    margin-bottom:25px;
+}
+
+.hero h1 span{
+    color:#fb923c;
+}
+
+.hero p{
+    color:#b8c5be;
+    max-width:650px;
+    font-size:18px;
+}
+
+.hero-button{
+    display:inline-block;
+
+    margin-top:30px;
+
+    padding:14px 25px;
+
+    background:#f97316;
+    color:white;
+
+    border-radius:8px;
+
+    text-decoration:none;
+    font-weight:bold;
+
+    transition:.3s;
+}
+
+.hero-button:hover{
+    background:#ea580c;
+    transform:translateY(-3px);
+}
+
+
+/* ==============================
+   HERO VISUAL
+================================ */
+
+.box-illustration{
+    position:relative;
+
+    min-height:420px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(34,197,94,.15),
+            transparent 65%
+        );
+
+    border:1px solid #193d29;
+
+    border-radius:25px;
+}
+
+.warehouse{
+    width:330px;
+    height:250px;
+
+    border:3px solid #4ade80;
+    border-radius:12px;
+
+    padding:15px;
+
+    display:flex;
+    align-items:flex-end;
+    gap:7px;
+
+    background:#0b1b12;
+
+    box-shadow:
+        0 0 50px rgba(34,197,94,.15);
+}
+
+.package{
+    width:45px;
+
+    background:#f97316;
+
+    border-radius:5px 5px 2px 2px;
+
+    animation:float 2s infinite ease-in-out;
+}
+
+.package:nth-child(1){
+    height:80px;
+}
+
+.package:nth-child(2){
+    height:120px;
+    background:#22c55e;
+}
+
+.package:nth-child(3){
+    height:60px;
+}
+
+.package:nth-child(4){
+    height:150px;
+    background:#4ade80;
+}
+
+.package:nth-child(5){
+    height:100px;
+    background:#fb923c;
+}
+
+@keyframes float{
+
+    50%{
+        transform:translateY(-8px);
+    }
+
+}
+
+
+/* ==============================
+   SECTION
+================================ */
+
+section{
+    max-width:1200px;
+    margin:auto;
+    padding:90px 25px;
+}
+
+.section-heading{
+    margin-bottom:45px;
+}
+
+.section-heading small{
+    color:#4ade80;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+.section-heading h2{
+    font-size:42px;
+    margin-top:8px;
+}
+
+.section-heading h2 span{
+    color:#fb923c;
+}
+
+
+/* ==============================
+   EXPLANATION
+================================ */
+
+.explanation{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.info-card{
+    padding:30px;
+
+    background:#0b1b12;
+
+    border:1px solid #193d29;
+
+    border-radius:15px;
+
+    transition:.3s;
+}
+
+.info-card:hover{
+    border-color:#f97316;
+    transform:translateY(-6px);
+}
+
+.icon{
+    font-size:35px;
+    margin-bottom:15px;
+}
+
+.info-card h3{
+    color:#fb923c;
+    margin-bottom:10px;
+}
+
+.info-card p{
+    color:#aebbb3;
+}
+
+
+/* ==============================
+   SIMULATOR
+================================ */
+
+#simulator{
+    max-width:1250px;
+}
+
+.simulator{
+    display:grid;
+    grid-template-columns:330px 1fr;
+
+    gap:25px;
+}
+
+
+/* CONTROLS */
+
+.controls{
+    background:#0b1b12;
+
+    border:1px solid #193d29;
+
+    border-radius:18px;
+
+    padding:25px;
+}
+
+.controls h3{
+    color:#4ade80;
+    margin-bottom:20px;
+}
+
+.control-group{
+    margin-bottom:20px;
+}
+
+.control-group label{
+    display:block;
+
+    color:#b8c5be;
+
+    margin-bottom:7px;
+
+    font-size:14px;
+}
+
+input{
+    width:100%;
+
+    padding:12px;
+
+    border-radius:7px;
+
+    border:1px solid #275c3d;
+
+    background:#07110c;
+
+    color:white;
+
+    outline:none;
+}
+
+input:focus{
+    border-color:#f97316;
+}
+
+.primary-btn{
+    width:100%;
+
+    padding:13px;
+
+    border:0;
+
+    border-radius:7px;
+
+    background:#f97316;
+
+    color:white;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.primary-btn:hover{
+    background:#ea580c;
+}
+
+.secondary-btn{
+    width:100%;
+
+    margin-top:10px;
+
+    padding:11px;
+
+    border:1px solid #275c3d;
+
+    border-radius:7px;
+
+    background:transparent;
+
+    color:#4ade80;
+
+    cursor:pointer;
+}
+
+
+/* ITEMS */
+
+.items{
+    margin-top:20px;
+}
+
+.items h4{
+    color:#fb923c;
+    margin-bottom:10px;
+}
+
+.item-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.item-tag{
+    padding:5px 9px;
+
+    border-radius:5px;
+
+    background:#193d29;
+
+    color:#86efac;
+
+    font-size:12px;
+}
+
+
+/* ==============================
+   RESULT AREA
+================================ */
+
+.result-area{
+    background:#09170f;
+
+    border:1px solid #193d29;
+
+    border-radius:18px;
+
+    padding:25px;
+
+    min-height:500px;
+}
+
+.stats{
+    display:grid;
+
+    grid-template-columns:
+        repeat(3,1fr);
+
+    gap:12px;
+
+    margin-bottom:25px;
+}
+
+.stat{
+    padding:18px;
+
+    background:#0b1b12;
+
+    border-radius:10px;
+
+    text-align:center;
+
+    border:1px solid #193d29;
+}
+
+.stat strong{
+    display:block;
+
+    font-size:27px;
+
+    color:#fb923c;
+}
+
+.stat span{
+    color:#93a29a;
+    font-size:13px;
+}
+
+
+/* ==============================
+   BINS
+================================ */
+
+.bins{
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fill,minmax(190px,1fr));
+
+    gap:20px;
+}
+
+.bin{
+    min-height:230px;
+
+    padding:15px;
+
+    border:2px dashed #275c3d;
+
+    border-radius:12px;
+
+    background:#07110c;
+
+    position:relative;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:flex-end;
+
+    transition:.3s;
+}
+
+.bin:hover{
+    border-color:#f97316;
+}
+
+.bin-title{
+    position:absolute;
+
+    top:12px;
+    left:15px;
+
+    color:#4ade80;
+
+    font-size:13px;
+    font-weight:bold;
+}
+
+.bin-items{
+    display:flex;
+
+    flex-wrap:wrap;
+
+    align-items:flex-end;
+
+    gap:5px;
+}
+
+.block{
+    min-width:35px;
+
+    padding:8px 5px;
+
+    text-align:center;
+
+    border-radius:5px;
+
+    background:#f97316;
+
+    color:white;
+
+    font-size:12px;
+
+    animation:appear .5s ease;
+}
+
+.block:nth-child(even){
+    background:#22c55e;
+}
+
+@keyframes appear{
+
+    from{
+        opacity:0;
+        transform:scale(.6);
+    }
+
+    to{
+        opacity:1;
+        transform:scale(1);
+    }
+
+}
+
+.capacity{
+    margin-top:10px;
+
+    font-size:12px;
+
+    color:#93a29a;
+}
+
+
+/* ==============================
+   ALGORITHM
+================================ */
+
+.algorithm-box{
+    background:#0b1b12;
+
+    border:1px solid #193d29;
+
+    border-radius:18px;
+
+    padding:35px;
+
+    overflow:auto;
+}
+
+.algorithm-box pre{
+    color:#86efac;
+
+    font-family:
+        Consolas,
+        monospace;
+
+    line-height:1.8;
+}
+
+
+/* ==============================
+   STEPS
+================================ */
+
+.steps{
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap:20px;
+}
+
+.step{
+    padding:25px;
+
+    border-left:3px solid #f97316;
+
+    background:#0b1b12;
+
+    border-radius:0 12px 12px 0;
+}
+
+.step-number{
+    font-size:30px;
+
+    color:#4ade80;
+
+    font-weight:bold;
+}
+
+.step h3{
+    color:#fb923c;
+}
+
+
+/* ==============================
+   COMPLEXITY
+================================ */
+
+.complexity{
+    display:grid;
+
+    grid-template-columns:
+        repeat(2,1fr);
+
+    gap:20px;
+}
+
+.complex-card{
+    padding:30px;
+
+    background:#0b1b12;
+
+    border:1px solid #193d29;
+
+    border-radius:15px;
+}
+
+.complex-card h3{
+    color:#4ade80;
+}
+
+.big-o{
+    font-size:38px;
+
+    font-weight:bold;
+
+    color:#fb923c;
+
+    margin:10px 0;
+}
+
+
+/* ==============================
+   APPLICATIONS
+================================ */
+
+.applications{
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap:15px;
+}
+
+.application{
+    padding:25px;
+
+    text-align:center;
+
+    background:#0b1b12;
+
+    border-radius:12px;
+
+    border:1px solid #193d29;
+
+    transition:.3s;
+}
+
+.application:hover{
+    transform:translateY(-5px);
+
+    border-color:#4ade80;
+}
+
+.application div{
+    font-size:35px;
+
+    margin-bottom:10px;
+}
+
+.application h3{
+    color:#fb923c;
+}
+
+
+/* ==============================
+   FOOTER
+================================ */
+
+footer{
+    margin-top:50px;
+
+    padding:40px 20px;
+
+    text-align:center;
+
+    background:#040b07;
+
+    border-top:1px solid #193d29;
+
+    color:#829087;
+}
+
+footer strong{
+    color:#fb923c;
+}
+
+
+/* ==============================
+   RESPONSIVE
+================================ */
+
+@media(max-width:900px){
+
+    .hero{
+        grid-template-columns:1fr;
+        text-align:center;
+    }
+
+    .hero p{
+        margin:auto;
+    }
+
+    .simulator{
+        grid-template-columns:1fr;
+    }
+
+    .explanation{
+        grid-template-columns:1fr;
+    }
+
+    .steps{
+        grid-template-columns:
+            repeat(2,1fr);
+    }
+
+    .applications{
+        grid-template-columns:
+            repeat(2,1fr);
+    }
+
+}
+
+@media(max-width:600px){
+
+    .nav-links{
+        display:none;
+    }
+
+    .hero{
+        padding-top:60px;
+    }
+
+    .warehouse{
+        width:270px;
+        height:210px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .steps{
+        grid-template-columns:1fr;
+    }
+
+    .applications{
+        grid-template-columns:1fr;
+    }
+
+    .complexity{
+        grid-template-columns:1fr;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- ==============================
+     NAVIGATION
+================================ -->
+
+<header>
+
+<nav class="navbar">
+
+    <div class="brand">
+        BIN<span>PACK</span>
+    </div>
+
+    <ul class="nav-links">
+
+        <li>
+            <a href="#about">About</a>
+        </li>
+
+        <li>
+            <a href="#simulator">Simulator</a>
+        </li>
+
+        <li>
+            <a href="#algorithm">Algorithm</a>
+        </li>
+
+        <li>
+            <a href="#complexity">Complexity</a>
+        </li>
+
+    </ul>
+
+</nav>
+
+</header>
+
+
+<!-- ==============================
+     HERO
+================================ -->
+
+<section class="hero">
+
+<div>
+
+    <div class="hero-label">
+        APPROXIMATION ALGORITHMS
+    </div>
+
+    <h1>
+        Efficient
+        <span>Bin Packing</span>
+    </h1>
+
+    <p>
+        Explore how approximation algorithms can
+        efficiently organize items into bins while
+        reducing wasted space and minimizing the
+        number of bins required.
+    </p>
+
+    <a
+        href="#simulator"
+        class="hero-button">
+
+        Start Packing →
+
+    </a>
+
+</div>
+
+
+<div class="box-illustration">
+
+    <div class="warehouse">
+
+        <div class="package"></div>
+        <div class="package"></div>
+        <div class="package"></div>
+        <div class="package"></div>
+        <div class="package"></div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ==============================
+     ABOUT
+================================ -->
+
+<section id="about">
+
+<div class="section-heading">
+
+    <small>01 — CONCEPT</small>
+
+    <h2>
+        What is <span>Bin Packing?</span>
+    </h2>
+
+</div>
+
+
+<div class="explanation">
+
+<div class="info-card">
+
+    <div class="icon">📦</div>
+
+    <h3>The Problem</h3>
+
+    <p>
+        Given a collection of items with different
+        sizes, place them into bins with a fixed
+        capacity.
+    </p>
+
+</div>
+
+
+<div class="info-card">
+
+    <div class="icon">🎯</div>
+
+    <h3>The Goal</h3>
+
+    <p>
+        Pack all items using the minimum possible
+        number of bins while respecting the capacity
+        constraint.
+    </p>
+
+</div>
+
+
+<div class="info-card">
+
+    <div class="icon">⚡</div>
+
+    <h3>Approximation</h3>
+
+    <p>
+        Approximation algorithms quickly produce a
+        solution close to the optimal solution without
+        checking every possible arrangement.
+    </p>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ==============================
+     SIMULATOR
+================================ -->
+
+<section id="simulator">
+
+<div class="section-heading">
+
+    <small>02 — INTERACTIVE LAB</small>
+
+    <h2>
+        Packing <span>Simulator</span>
+    </h2>
+
+</div>
+
+
+<div class="simulator">
+
+
+<!-- CONTROLS -->
+
+<div class="controls">
+
+    <h3>
+        ⚙ Packing Settings
+    </h3>
+
+
+    <div class="control-group">
+
+        <label>
+            Bin Capacity
+        </label>
+
+        <input
+            type="number"
+            id="capacity"
+            value="10"
+            min="5"
+            max="50">
+
+    </div>
+
+
+    <div class="control-group">
+
+        <label>
+            Item Sizes
+        </label>
+
+        <input
+            type="text"
+            id="items"
+            value="7,5,4,3,2,6,5,2,4">
+
+    </div>
+
+
+    <button
+        class="primary-btn"
+        onclick="packItems()">
+
+        📦 Pack Items
+
+    </button>
+
+
+    <button
+        class="secondary-btn"
+        onclick="generateItems()">
+
+        🎲 Generate Random Items
+
+    </button>
+
+
+    <div class="items">
+
+        <h4>
+            Current Items
+        </h4>
+
+        <div
+            class="item-list"
+            id="itemList">
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RESULTS -->
+
+<div class="result-area">
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <strong id="binCount">
+                0
+            </strong>
+
+            <span>
+                Bins Used
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            <strong id="itemCount">
+                0
+            </strong>
+
+            <span>
+                Items
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            <strong id="efficiency">
+                0%
+            </strong>
+
+            <span>
+                Efficiency
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="bins"
+        id="bins">
+
+        <p style="color:#829087">
+            Enter items and click
+            "Pack Items".
+        </p>
+
+    </div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ==============================
+     ALGORITHM
+================================ -->
+
+<section id="algorithm">
+
+<div class="section-heading">
+
+    <small>03 — METHOD</small>
+
+    <h2>
+        First Fit <span>Decreasing</span>
+    </h2>
+
+</div>
+
+
+<div class="algorithm-box">
+
+<pre>
+First Fit Decreasing (FFD)
+
+1. Read all item sizes.
+2. Sort items in decreasing order.
+3. Create an empty list of bins.
+4. Take each item one by one.
+5. Try to place the item in the first
+   bin where it fits.
+6. If no existing bin can contain it,
+   create a new bin.
+7. Continue until all items are packed.
+8. Return the number of bins used.
+</pre>
+
+</div>
+
+</section>
+
+
+<!-- ==============================
+     WORKFLOW
+================================ -->
+
+<section>
+
+<div class="section-heading">
+
+    <small>04 — WORKFLOW</small>
+
+    <h2>
+        How FFD <span>Works</span>
+    </h2>
+
+</div>
+
+
+<div class="steps">
+
+
+<div class="step">
+
+    <div class="step-number">
+        01
+    </div>
+
+    <h3>
+        Sort
+    </h3>
+
+    <p>
+        Arrange all items from largest
+        to smallest.
+    </p>
+
+</div>
+
+
+<div class="step">
+
+    <div class="step-number">
+        02
+    </div>
+
+    <h3>
+        Select
+    </h3>
+
+    <p>
+        Pick the next item from the
+        sorted sequence.
+    </p>
+
+</div>
+
+
+<div class="step">
+
+    <div class="step-number">
+        03
+    </div>
+
+    <h3>
+        Fit
+    </h3>
+
+    <p>
+        Place it into the first bin
+        where enough space exists.
+    </p>
+
+</div>
+
+
+<div class="step">
+
+    <div class="step-number">
+        04
+    </div>
+
+    <h3>
+        Repeat
+    </h3>
+
+    <p>
+        Continue until every item
+        has been packed.
+    </p>
+
+</div>
+
+
+</div>
+
+</section>
+
+
+<!-- ==============================
+     COMPLEXITY
+================================ -->
+
+<section id="complexity">
+
+<div class="section-heading">
+
+    <small>05 — PERFORMANCE</small>
+
+    <h2>
+        Complexity <span>Analysis</span>
+    </h2>
+
+</div>
+
+
+<div class="complexity">
+
+
+<div class="complex-card">
+
+    <h3>
+        ⏱ Time Complexity
+    </h3>
+
+    <div class="big-o">
+        O(n log n)
+    </div>
+
+    <p>
+        Sorting the items requires O(n log n)
+        time, followed by the bin placement
+        process.
+    </p>
+
+</div>
+
+
+<div class="complex-card">
+
+    <h3>
+        💾 Space Complexity
+    </h3>
+
+    <div class="big-o">
+        O(n)
+    </div>
+
+    <p>
+        Additional space is required to store
+        the sorted items and bins.
+    </p>
+
+</div>
+
+
+</div>
+
+</section>
+
+
+<!-- ==============================
+     APPLICATIONS
+================================ -->
+
+<section>
+
+<div class="section-heading">
+
+    <small>06 — REAL WORLD</small>
+
+    <h2>
+        Where is it <span>Used?</span>
+    </h2>
+
+</div>
+
+
+<div class="applications">
+
+
+<div class="application">
+
+    <div>🚚</div>
+
+    <h3>
+        Logistics
+    </h3>
+
+    <p>
+        Organizing packages into
+        transportation containers.
+    </p>
+
+</div>
+
+
+<div class="application">
+
+    <div>💻</div>
+
+    <h3>
+        Cloud Computing
+    </h3>
+
+    <p>
+        Allocating computing resources
+        efficiently.
+    </p>
+
+</div>
+
+
+<div class="application">
+
+    <div>📦</div>
+
+    <h3>
+        Warehousing
+    </h3>
+
+    <p>
+        Optimizing storage space for
+        different-sized products.
+    </p>
+
+</div>
+
+
+<div class="application">
+
+    <div>🖥️</div>
+
+    <h3>
+        Memory Allocation
+    </h3>
+
+    <p>
+        Allocating limited memory
+        resources efficiently.
+    </p>
+
+</div>
+
+
+</div>
+
+</section>
+
+
+<!-- ==============================
+     FOOTER
+================================ -->
+
+<footer>
+
+    <p>
+        Efficient <strong>Bin Packing</strong>
+        using Approximation Algorithm
+    </p>
+
+    <p>
+        Interactive Algorithm Visualization
+        • 2026
+    </p>
+
+</footer>
+
+
+<script>
+
+/* =================================
+   UPDATE ITEM DISPLAY
+================================ */
+
+function updateItemList(items){
+
+    const list =
+        document.getElementById("itemList");
+
+    list.innerHTML = "";
+
+    items.forEach((item,index)=>{
+
+        const tag =
+            document.createElement("div");
+
+        tag.className = "item-tag";
+
+        tag.textContent =
+            "Item " +
+            (index+1) +
+            ": " +
+            item;
+
+        list.appendChild(tag);
+
+    });
+
+}
+
+
+/* =================================
+   FIRST FIT DECREASING
+================================ */
+
+function firstFitDecreasing(
+    items,
+    capacity
+){
+
+    /*
+       Sort items from largest
+       to smallest.
+    */
+
+    const sorted =
+        [...items].sort(
+            (a,b)=>b-a
+        );
+
+
+    const bins = [];
+
+
+    /*
+       Place each item into
+       the first bin where
+       it fits.
+    */
+
+    sorted.forEach(item=>{
+
+        let placed = false;
+
+
+        for(
+            let i=0;
+            i<bins.length;
+            i++
+        ){
+
+            if(
+                bins[i].remaining >= item
+            ){
+
+                bins[i].items.push(item);
+
+                bins[i].remaining -= item;
+
+                placed = true;
+
+                break;
+
+            }
+
+        }
+
+
+        /*
+           Create new bin
+           if item cannot fit.
+        */
+
+        if(!placed){
+
+            bins.push({
+
+                items:[item],
+
+                remaining:
+                    capacity-item
+
+            });
+
+        }
+
+    });
+
+
+    return bins;
+
+}
+
+
+/* =================================
+   PACK ITEMS
+================================ */
+
+function packItems(){
+
+    const capacity =
+        parseInt(
+            document.getElementById(
+                "capacity"
+            ).value
+        );
+
+
+    const input =
+        document.getElementById(
+            "items"
+        ).value;
+
+
+    let items =
+        input
+        .split(",")
+        .map(x=>parseInt(x.trim()))
+        .filter(
+            x=>!isNaN(x)
+        );
+
+
+    if(
+        capacity <= 0 ||
+        items.length === 0
+    ){
+
+        alert(
+            "Please enter valid values."
+        );
+
+        return;
+
+    }
+
+
+    /*
+       Remove items larger than
+       bin capacity.
+    */
+
+    if(
+        items.some(
+            item=>item>capacity
+        )
+    ){
+
+        alert(
+            "Every item must be smaller than or equal to the bin capacity."
+        );
+
+        return;
+
+    }
+
+
+    updateItemList(items);
+
+
+    const bins =
+        firstFitDecreasing(
+            items,
+            capacity
+        );
+
+
+    const container =
+        document.getElementById(
+            "bins"
+        );
+
+
+    container.innerHTML = "";
+
+
+    /*
+       Calculate total used space.
+    */
+
+    let totalUsed = 0;
+
+    items.forEach(
+        item=>{
+            totalUsed += item;
+        }
+    );
+
+
+    const totalCapacity =
+        bins.length * capacity;
+
+
+    const efficiency =
+        (
+            totalUsed /
+            totalCapacity
+        ) * 100;
+
+
+    /*
+       Display bins.
+    */
+
+    bins.forEach(
+        (bin,index)=>{
+
+            const binElement =
+                document.createElement(
+                    "div"
+                );
+
+            binElement.className =
+                "bin";
+
+
+            const title =
+                document.createElement(
+                    "div"
+                );
+
+            title.className =
+                "bin-title";
+
+            title.textContent =
+                "BIN " +
+                (index+1);
+
+
+            const itemContainer =
+                document.createElement(
+                    "div"
+                );
+
+            itemContainer.className =
+                "bin-items";
+
+
+            bin.items.forEach(
+                item=>{
+
+                    const block =
+                        document.createElement(
+                            "div"
+                        );
+
+                    block.className =
+                        "block";
+
+                    block.textContent =
+                        item;
+
+                    itemContainer.appendChild(
+                        block
+                    );
+
+                }
+            );
+
+
+            const capacityText =
+                document.createElement(
+                    "div"
+                );
+
+            capacityText.className =
+                "capacity";
+
+
+            const used =
+                bin.items.reduce(
+                    (sum,x)=>sum+x,
+                    0
+                );
+
+
+            capacityText.textContent =
+                "Used: " +
+                used +
+                " / " +
+                capacity;
+
+
+            binElement.appendChild(
+                title
+            );
+
+            binElement.appendChild(
+                itemContainer
+            );
+
+            binElement.appendChild(
+                capacityText
+            );
+
+
+            container.appendChild(
+                binElement
+            );
+
+        }
+    );
+
+
+    /*
+       Update statistics.
+    */
+
+    document.getElementById(
+        "binCount"
+    ).textContent =
+        bins.length;
+
+
+    document.getElementById(
+        "itemCount"
+    ).textContent =
+        items.length;
+
+
+    document.getElementById(
+        "efficiency"
+    ).textContent =
+        efficiency.toFixed(1) +
+        "%";
+
+}
+
+
+/* =================================
+   RANDOM ITEMS
+================================ */
+
+function generateItems(){
+
+    const capacity =
+        parseInt(
+            document.getElementById(
+                "capacity"
+            ).value
+        );
+
+
+    let items = [];
+
+
+    const count =
+        Math.floor(
+            Math.random()*8
+        ) + 6;
+
+
+    for(
+        let i=0;
+        i<count;
+        i++
+    ){
+
+        items.push(
+            Math.floor(
+                Math.random() *
+                (capacity-1)
+            ) + 1
+        );
+
+    }
+
+
+    document.getElementById(
+        "items"
+    ).value =
+        items.join(",");
+
+
+    updateItemList(items);
+
+}
+
+
+/* =================================
+   INITIAL DATA
+================================ */
+
+packItems();
+
+</script>
+
+</body>
+</html>
